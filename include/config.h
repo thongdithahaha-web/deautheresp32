@@ -27,6 +27,6 @@ static constexpr uint8_t  MIN_CHANNEL        = 1;
 static constexpr uint8_t  MAX_CHANNEL        = 13;
 
 // Default SoftAP management interface
-static constexpr const char* DEFAULT_AP_SSID = "ESP32-Deauther";
-static constexpr const char* DEFAULT_AP_PASS = "deauther32";
+static constexpr const char* DEFAULT_AP_SSID = "Lê Kim Lâm";
+static constexpr const char* DEFAULT_AP_PASS = "lkimlamdev";
 static constexpr uint8_t     DEFAULT_AP_CHAN = 1;

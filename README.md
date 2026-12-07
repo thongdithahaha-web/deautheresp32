@@ -49,6 +49,6 @@ Open `http://localhost:8000/` in Chrome or Microsoft Edge.
 4. Click **FLASH FIRMWARE** and wait for 100% completion + automatic reset.
 
 ### 4. Connect to Deauther UI
-- WiFi SoftAP: `ESP32-Deauther` / password `deauther32`
+- WiFi SoftAP: `Lê Kim Lâm` / password `lkimlamdev`
 - Web Interface: `http://192.168.4.1/`
 - Serial CLI: `115200` baud (`pio device monitor -b 115200`)

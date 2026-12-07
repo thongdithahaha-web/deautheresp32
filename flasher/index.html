@@ -379,7 +379,7 @@
         await transport.setRTS(true);
         await new Promise((r) => setTimeout(r, 100));
         await transport.setRTS(false);
-        appendLog("[+] ESP32 đã khởi động. WiFi AP: ESP32-Deauther (pass: deauther32) -> http://192.168.4.1");
+        appendLog("[+] ESP32 đã khởi động. WiFi AP: Lê Kim Lâm (pass: lkimlamdev) -> http://192.168.4.1");
       } catch (err) {
         progressStage.textContent = "Lỗi nạp firmware";
         appendLog("[!] Lỗi: " + (err?.message || err));
