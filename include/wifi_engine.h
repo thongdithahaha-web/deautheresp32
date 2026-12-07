@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 #include <stdbool.h>
+#include <esp_attr.h>
 #include <esp_wifi.h>
 #include "types.h"
 

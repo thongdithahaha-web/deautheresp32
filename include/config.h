@@ -1,7 +1,9 @@
 // include/config.h
 #pragma once
 
+#include <stddef.h>
 #include <stdint.h>
+#include <freertos/FreeRTOS.h>
 
 // Target: ESP32-WROOM-32 (D0WDQ6), 520KB SRAM
 // Core pinning: Core 0 = WiFi/Sniffer/Attack, Core 1 = WebServer/CLI

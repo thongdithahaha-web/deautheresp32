@@ -31,8 +31,8 @@ def weaken_sanity_check(lib_path):
         shutil.copy2(lib_path, backup)
 
     ar = env.subst("$AR")
-    objcopy = ar.replace("-ar", "-objcopy")
-    nm = ar.replace("-ar", "-nm")
+    objcopy = ar.replace("gcc-ar", "objcopy") if "gcc-ar" in ar else ar.replace("-ar", "-objcopy")
+    nm = ar.replace("gcc-ar", "nm") if "gcc-ar" in ar else ar.replace("-ar", "-nm")
 
     # Check if symbol is already weak ('W')
     res = subprocess.run([nm, "-g", lib_path], capture_output=True, text=True)
