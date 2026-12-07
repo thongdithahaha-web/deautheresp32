@@ -37,8 +37,8 @@ void TargetManager::upsertAP(const uint8_t* bssid, const char* ssid, int8_t rssi
     for (size_t i = 0; i < ap_count_; ++i) {
         if (memcmp(aps_[i].bssid, bssid, 6) == 0) {
             if (ssid && ssid[0] != '\0') {
-                strncpy(aps_[i].ssid, ssid, MAX_SSID_LEN);
-                aps_[i].ssid[MAX_SSID_LEN] = '\0';
+                strncpy(aps_[i].ssid, ssid, DEAUTHER_MAX_SSID_LEN);
+                aps_[i].ssid[DEAUTHER_MAX_SSID_LEN] = '\0';
             }
             aps_[i].rssi         = rssi;
             aps_[i].channel      = channel;
@@ -53,10 +53,10 @@ void TargetManager::upsertAP(const uint8_t* bssid, const char* ssid, int8_t rssi
         AccessPoint& ap = aps_[ap_count_++];
         memcpy(ap.bssid, bssid, 6);
         if (ssid && ssid[0] != '\0') {
-            strncpy(ap.ssid, ssid, MAX_SSID_LEN);
-            ap.ssid[MAX_SSID_LEN] = '\0';
+            strncpy(ap.ssid, ssid, DEAUTHER_MAX_SSID_LEN);
+            ap.ssid[DEAUTHER_MAX_SSID_LEN] = '\0';
         } else {
-            strncpy(ap.ssid, "<hidden>", MAX_SSID_LEN);
+            strncpy(ap.ssid, "<hidden>", DEAUTHER_MAX_SSID_LEN);
         }
         ap.rssi         = rssi;
         ap.channel      = channel;
@@ -170,8 +170,8 @@ bool TargetManager::addSSID(const char* ssid, uint8_t channel, bool wpa2) {
     bool ok = ssid_count_ < MAX_SSIDS;
     if (ok) {
         SsidEntry& e = ssids_[ssid_count_++];
-        strncpy(e.ssid, ssid, MAX_SSID_LEN);
-        e.ssid[MAX_SSID_LEN] = '\0';
+        strncpy(e.ssid, ssid, DEAUTHER_MAX_SSID_LEN);
+        e.ssid[DEAUTHER_MAX_SSID_LEN] = '\0';
         e.channel = (channel >= MIN_CHANNEL && channel <= MAX_CHANNEL) ? channel : 1;
         e.wpa2    = wpa2;
         e.active  = true;

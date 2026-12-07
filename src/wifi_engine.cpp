@@ -50,7 +50,7 @@ void IRAM_ATTR wifi_sniffer_cb(void* buf, wifi_promiscuous_pkt_type_t type) {
             const uint16_t cap_info = static_cast<uint16_t>(body[10]) | (static_cast<uint16_t>(body[11]) << 8);
             uint8_t enc = (cap_info & 0x0010) ? 1 : 0; // Privacy bit -> at least WEP
 
-            char ssid[MAX_SSID_LEN + 1] = {0};
+            char ssid[DEAUTHER_MAX_SSID_LEN + 1] = {0};
             uint8_t ap_chan = rx_chan;
 
             uint16_t pos = 12;
@@ -60,7 +60,7 @@ void IRAM_ATTR wifi_sniffer_cb(void* buf, wifi_promiscuous_pkt_type_t type) {
                 if (pos + 2 + tag_len > body_len) break;
 
                 if (tag_id == 0 && tag_len > 0) {
-                    uint8_t copy_len = (tag_len > MAX_SSID_LEN) ? MAX_SSID_LEN : tag_len;
+                    uint8_t copy_len = (tag_len > DEAUTHER_MAX_SSID_LEN) ? DEAUTHER_MAX_SSID_LEN : tag_len;
                     memcpy(ssid, &body[pos + 2], copy_len);
                     ssid[copy_len] = '\0';
                 } else if (tag_id == 3 && tag_len == 1) {
@@ -172,7 +172,7 @@ bool WiFiEngine::sendDeauthFrame(const uint8_t* bssid, const uint8_t* client, ui
 
 bool WiFiEngine::sendBeaconFrame(const uint8_t* bssid, const char* ssid, uint8_t channel, bool wpa2) {
     if (!bssid || !ssid) return false;
-    size_t ssid_len = strnlen(ssid, MAX_SSID_LEN);
+    size_t ssid_len = strnlen(ssid, DEAUTHER_MAX_SSID_LEN);
     if (ssid_len == 0) return false;
 
     uint8_t frame[128] = {0};

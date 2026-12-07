@@ -9,7 +9,7 @@ static constexpr const char* NVS_NS = "deauther";
 
 void SettingsManager::loadDefaults() {
     memset(&settings_, 0, sizeof(settings_));
-    strncpy(settings_.ap_ssid, DEFAULT_AP_SSID, MAX_SSID_LEN);
+    strncpy(settings_.ap_ssid, DEFAULT_AP_SSID, DEAUTHER_MAX_SSID_LEN);
     strncpy(settings_.ap_pass, DEFAULT_AP_PASS, sizeof(settings_.ap_pass) - 1);
     settings_.ap_channel        = DEFAULT_AP_CHAN;
     settings_.deauth_reason     = 0x07; // Class 3 frame received from nonassociated STA
@@ -26,7 +26,7 @@ void SettingsManager::begin() {
 
     String ssid = prefs.getString("ap_ssid", DEFAULT_AP_SSID);
     String pass = prefs.getString("ap_pass", DEFAULT_AP_PASS);
-    strncpy(settings_.ap_ssid, ssid.c_str(), MAX_SSID_LEN);
+    strncpy(settings_.ap_ssid, ssid.c_str(), DEAUTHER_MAX_SSID_LEN);
     strncpy(settings_.ap_pass, pass.c_str(), sizeof(settings_.ap_pass) - 1);
 
     settings_.ap_channel        = prefs.getUChar("ap_chan", DEFAULT_AP_CHAN);

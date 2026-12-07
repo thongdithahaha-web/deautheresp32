@@ -17,7 +17,7 @@ static constexpr uint32_t UI_TASK_STACK    = 8192;
 static constexpr size_t MAX_APS      = 64;
 static constexpr size_t MAX_STATIONS = 96;
 static constexpr size_t MAX_SSIDS    = 32;
-static constexpr size_t MAX_SSID_LEN = 32;
+static constexpr size_t DEAUTHER_MAX_SSID_LEN = 32;
 
 // Timing defaults
 static constexpr uint32_t CHANNEL_HOP_MS     = 250;
