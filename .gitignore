@@ -1,0 +1,5 @@
+.pio/
+.vscode/
+*.orig
+__pycache__/
+_site/

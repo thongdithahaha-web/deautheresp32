@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ESP32-WROOM-32 Deauther Web Flasher</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --border: #30363d;
+      --fg: #e6edf3;
+      --muted: #8b949e;
+      --accent: #2f81f7;
+      --green: #3fb950;
+      --red: #f85149;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .container {
+      width: 100%;
+      max-width: 700px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.3rem; }
+    .sub { color: var(--muted); font-size: 0.85rem; margin-bottom: 18px; }
+    .section {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      margin-bottom: 14px;
+      background: #0d1117;
+    }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .file-row {
+      display: grid;
+      grid-template-columns: 155px 90px 1fr;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+    }
+    .file-row:last-child { margin-bottom: 0; }
+    .addr {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      color: var(--accent);
+      font-size: 0.82rem;
+    }
+    input[type="file"] {
+      color: var(--muted);
+      font-size: 0.82rem;
+      width: 100%;
+    }
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 6px;
+      padding: 9px 16px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.flash { background: var(--green); color: #0d1117; width: 100%; font-size: 0.95rem; padding: 11px; }
+    button.danger { background: var(--red); }
+    .status-pill {
+      margin-left: auto;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .status-pill.ok { color: var(--green); border-color: var(--green); }
+    .progress-wrap {
+      width: 100%;
+      height: 14px;
+      background: #0d1117;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--green);
+      transition: width 0.15s ease;
+    }
+    .progress-label {
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    pre#log {
+      background: #010409;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      height: 190px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: #c9d1d9;
+      margin: 14px 0 0;
+      white-space: pre-wrap;
+    }
+    details { margin-top: 8px; }
+    summary { cursor: pointer; color: var(--muted); font-size: 0.84rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>ESP32-WROOM-32 Deauther Web Flasher</h1>
+    <div class="sub">Web Serial API + esptool-js — Nạp trực tiếp qua trình duyệt Chrome / Edge</div>
+
+    <div class="section row">
+      <button id="btnConnect">Connect Device</button>
+      <button id="btnDisconnect" class="danger" disabled>Disconnect</button>
+      <select id="baudSelect" style="background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:6px;padding:8px;">
+        <option value="921600" selected>921600 baud</option>
+        <option value="460800">460800 baud</option>
+        <option value="115200">115200 baud</option>
+      </select>
+      <span id="connStatus" class="status-pill">Disconnected</span>
+    </div>
+
+    <div class="section">
+      <div class="row" style="justify-content:space-between;">
+        <div>
+          <strong style="font-size:0.92rem;">Firmware Mode</strong>
+          <div id="fwModeLabel" style="color:var(--muted);font-size:0.8rem;margin-top:2px;">
+            Tự động tải firmware dựng sẵn từ GitHub Pages (./firmware/*.bin)
+          </div>
+        </div>
+        <label style="font-size:0.84rem;">
+          <input id="chkManual" type="checkbox"> Chọn file .bin thủ công
+        </label>
+      </div>
+
+      <details id="manualBox">
+        <summary>Select .bin Files (thủ công nếu không dùng bản dựng sẵn)</summary>
+        <div style="margin-top:10px;">
+          <div class="file-row">
+            <label for="fileBootloader">Bootloader (.bin)</label>
+            <span class="addr">0x1000</span>
+            <input id="fileBootloader" type="file" accept=".bin">
+          </div>
+          <div class="file-row">
+            <label for="filePartitions">Partitions (.bin)</label>
+            <span class="addr">0x8000</span>
+            <input id="filePartitions" type="file" accept=".bin">
+          </div>
+          <div class="file-row">
+            <label for="fileFirmware">Firmware (.bin)</label>
+            <span class="addr">0x10000</span>
+            <input id="fileFirmware" type="file" accept=".bin">
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <button id="btnFlash" class="flash" disabled>FLASH FIRMWARE</button>
+
+    <div class="progress-wrap">
+      <div id="progressBar" class="progress-bar"></div>
+    </div>
+    <div class="progress-label">
+      <span id="progressStage">Idle</span>
+      <span id="progressPct">0%</span>
+    </div>
+
+    <pre id="log"></pre>
+  </div>
+
+  <script type="module">
+    import { ESPLoader, Transport } from "https://unpkg.com/esptool-js@0.4.5/bundle.js";
+
+    const $ = (id) => document.getElementById(id);
+    const btnConnect = $("btnConnect");
+    const btnDisconnect = $("btnDisconnect");
+    const btnFlash = $("btnFlash");
+    const chkManual = $("chkManual");
+    const manualBox = $("manualBox");
+    const baudSelect = $("baudSelect");
+    const connStatus = $("connStatus");
+    const progressBar = $("progressBar");
+    const progressStage = $("progressStage");
+    const progressPct = $("progressPct");
+    const logEl = $("log");
+
+    let serialPort = null;
+    let transport = null;
+    let espLoader = null;
+
+    function appendLog(msg) {
+      logEl.textContent += msg + "\n";
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    const terminal = {
+      clean() { logEl.textContent = ""; },
+      writeLine(data) { appendLog(data); },
+      write(data) {
+        logEl.textContent += data;
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+    };
+
+    function bytesToBinaryString(bytes) {
+      let binStr = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binStr += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      return binStr;
+    }
+
+    function readFileAsBinaryString(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(bytesToBinaryString(new Uint8Array(reader.result)));
+        reader.onerror = () => reject(reader.error);
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    async function fetchBinaryString(url) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status} khi tải ${url}`);
+      const buf = await res.arrayBuffer();
+      return bytesToBinaryString(new Uint8Array(buf));
+    }
+
+    function updateFlashButton() {
+      if (!espLoader) {
+        btnFlash.disabled = true;
+        return;
+      }
+      if (!chkManual.checked) {
+        btnFlash.disabled = false;
+        return;
+      }
+      const hasFiles =
+        $("fileBootloader").files.length > 0 &&
+        $("filePartitions").files.length > 0 &&
+        $("fileFirmware").files.length > 0;
+      btnFlash.disabled = !hasFiles;
+    }
+
+    chkManual.addEventListener("change", () => {
+      manualBox.open = chkManual.checked;
+      updateFlashButton();
+    });
+    $("fileBootloader").addEventListener("change", updateFlashButton);
+    $("filePartitions").addEventListener("change", updateFlashButton);
+    $("fileFirmware").addEventListener("change", updateFlashButton);
+
+    btnConnect.addEventListener("click", async () => {
+      if (!("serial" in navigator)) {
+        appendLog("[!] Trình duyệt không hỗ trợ Web Serial API. Hãy dùng Chrome/Edge trên HTTPS hoặc localhost.");
+        return;
+      }
+      try {
+        btnConnect.disabled = true;
+        serialPort = await navigator.serial.requestPort({});
+        transport = new Transport(serialPort, true);
+        const baud = parseInt(baudSelect.value, 10);
+
+        espLoader = new ESPLoader({
+          transport,
+          baudrate: baud,
+          romBaudrate: 115200,
+          terminal
+        });
+
+        const chipName = await espLoader.main();
+        connStatus.textContent = "Connected: " + chipName;
+        connStatus.classList.add("ok");
+        btnDisconnect.disabled = false;
+        appendLog("[+] Đã kết nối: " + chipName);
+        updateFlashButton();
+      } catch (err) {
+        appendLog("[!] Lỗi kết nối: " + (err?.message || err));
+        btnConnect.disabled = false;
+        espLoader = null;
+      }
+    });
+
+    btnDisconnect.addEventListener("click", async () => {
+      try {
+        if (transport) await transport.disconnect();
+      } catch (_) {}
+      espLoader = null;
+      transport = null;
+      serialPort = null;
+      connStatus.textContent = "Disconnected";
+      connStatus.classList.remove("ok");
+      btnConnect.disabled = false;
+      btnDisconnect.disabled = true;
+      btnFlash.disabled = true;
+      appendLog("[*] Đã ngắt kết nối.");
+    });
+
+    btnFlash.addEventListener("click", async () => {
+      if (!espLoader) return;
+      btnFlash.disabled = true;
+      btnDisconnect.disabled = true;
+      progressBar.style.width = "0%";
+      progressPct.textContent = "0%";
+
+      try {
+        let bootData, partData, fwData;
+        if (chkManual.checked) {
+          progressStage.textContent = "Đang đọc file .bin...";
+          bootData = await readFileAsBinaryString($("fileBootloader").files[0]);
+          partData = await readFileAsBinaryString($("filePartitions").files[0]);
+          fwData   = await readFileAsBinaryString($("fileFirmware").files[0]);
+        } else {
+          progressStage.textContent = "Đang tải firmware dựng sẵn...";
+          appendLog("[*] Đang tải ./firmware/{bootloader,partitions,firmware}.bin ...");
+          [bootData, partData, fwData] = await Promise.all([
+            fetchBinaryString("./firmware/bootloader.bin"),
+            fetchBinaryString("./firmware/partitions.bin"),
+            fetchBinaryString("./firmware/firmware.bin")
+          ]);
+        }
+
+        const fileArray = [
+          { data: bootData, address: 0x1000 },
+          { data: partData, address: 0x8000 },
+          { data: fwData,   address: 0x10000 }
+        ];
+
+        const totalBytes = bootData.length + partData.length + fwData.length;
+        const offsets = [0, bootData.length, bootData.length + partData.length];
+        const labels = ["bootloader.bin (0x1000)", "partitions.bin (0x8000)", "firmware.bin (0x10000)"];
+
+        appendLog("[*] Bắt đầu nạp (" + totalBytes + " bytes)...");
+
+        await espLoader.writeFlash({
+          fileArray,
+          flashSize: "keep",
+          flashMode: "keep",
+          flashFreq: "keep",
+          eraseAll: false,
+          compress: true,
+          reportProgress: (fileIndex, written) => {
+            const globalWritten = (offsets[fileIndex] || 0) + written;
+            const pct = Math.min(100, Math.round((globalWritten / totalBytes) * 100));
+            progressBar.style.width = pct + "%";
+            progressPct.textContent = pct + "%";
+            progressStage.textContent = "Đang nạp " + (labels[fileIndex] || "image");
+          }
+        });
+
+        progressBar.style.width = "100%";
+        progressPct.textContent = "100%";
+        progressStage.textContent = "Nạp hoàn tất — đang reset ESP32";
+        appendLog("[+] Nạp thành công! Đang khởi động lại ESP32...");
+
+        await transport.setDTR(false);
+        await transport.setRTS(true);
+        await new Promise((r) => setTimeout(r, 100));
+        await transport.setRTS(false);
+        appendLog("[+] ESP32 đã khởi động. WiFi AP: ESP32-Deauther (pass: deauther32) -> http://192.168.4.1");
+      } catch (err) {
+        progressStage.textContent = "Lỗi nạp firmware";
+        appendLog("[!] Lỗi: " + (err?.message || err));
+      } finally {
+        btnDisconnect.disabled = false;
+        updateFlashButton();
+      }
+    });
+  </script>
+</body>
+</html>
